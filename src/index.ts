@@ -65,6 +65,70 @@ async function runQuery(userInput: string): Promise<string> {
   return responseText
 }
 
+// Streaming query - per claude-api best practices
+async function* streamQuery(userInput: string): AsyncGenerator<string> {
+  messages.push(createUserMessage(userInput))
+
+  const response = await fetch(`${ANTHROPIC_BASE_URL}/v1/messages`, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${ANTHROPIC_AUTH_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: config.model,
+      max_tokens: 4096,
+      stream: true,
+      system: config.systemPrompt,
+      messages,
+    }),
+  })
+
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({})) as { error?: { message: string } }
+    throw new ApiError(errorData.error?.message || `API error: ${response.status}`, response.status)
+  }
+
+  if (!response.body) {
+    throw new ApiError('No response body', 500)
+  }
+
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ''
+  let fullResponse = ''
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+
+      buffer += decoder.decode(value, { stream: true })
+      const lines = buffer.split('\n')
+      buffer = lines.pop() || ''
+
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue
+        if (line.includes('[DONE]')) continue
+
+        try {
+          const event = JSON.parse(line.slice(6))
+          if (event.type === 'content_block_delta' && event.delta?.type === 'text_delta') {
+            fullResponse += event.delta.text
+            yield event.delta.text
+          }
+        } catch {
+          // Skip invalid JSON
+        }
+      }
+    }
+  } finally {
+    reader.releaseLock()
+  }
+
+  messages.push(createAssistantMessage(fullResponse))
+}
+
 // REPL - Read-Eval-Print Loop
 async function repl() {
   const readline = await import('readline')
