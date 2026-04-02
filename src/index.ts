@@ -11,14 +11,22 @@ const ANTHROPIC_BASE_URL = process.env.ANTHROPIC_BASE_URL || 'https://api.minima
 
 if (!ANTHROPIC_AUTH_TOKEN) {
   console.error('Error: ANTHROPIC_AUTH_TOKEN is required')
+  console.error('Set it in .env file')
   process.exit(1)
+}
+
+// Error handling - Node.js best practices
+class ApiError extends Error {
+  constructor(message: string, public statusCode: number = 500) {
+    super(message)
+    this.name = 'ApiError'
+  }
 }
 
 // Conversation state
 let messages: { role: 'user' | 'assistant'; content: string }[] = []
 
 async function runQuery(userInput: string): Promise<string> {
-  // Add user message
   messages.push(createUserMessage(userInput))
 
   const response = await fetch(`${ANTHROPIC_BASE_URL}/v1/messages`, {
@@ -35,19 +43,23 @@ async function runQuery(userInput: string): Promise<string> {
     }),
   })
 
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({})) as { error?: { message: string } }
+    throw new ApiError(errorData.error?.message || `API error: ${response.status}`, response.status)
+  }
+
   const data = await response.json() as {
     content?: { type: string; text?: string }[]
     error?: { message: string }
   }
 
   if (data.error) {
-    throw new Error(data.error.message)
+    throw new ApiError(data.error.message, 400)
   }
 
   const textContent = data.content?.find(c => c.type === 'text')
   const responseText = textContent?.text || ''
 
-  // Add assistant response to history
   messages.push(createAssistantMessage(responseText))
 
   return responseText
