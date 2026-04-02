@@ -10,10 +10,12 @@
     "test": "echo \"No tests yet\""
   },
   "dependencies": {
-    "dotenv": "^16.4.0"
+    "dotenv": "^16.4.0",
+    "glob": "^13.0.6"
   },
   "devDependencies": {
     "@types/bun": "latest",
+    "@types/node": "^25.5.0",
     "typescript": "^5.0.0"
   }
 }
