@@ -1,87 +1,53 @@
-# The Witness - Bible AI Application
+# The Witness ✝️
 
-A reverent AI preacher application inspired by Claude Code's architecture, powered by MiniMax API.
+> Bible AI Application — a reverent AI preacher powered by MiniMax API. Scripture study and theological Q&A grounded in Scripture.
 
-## Architecture
+The Witness is an AI-powered Bible study companion built with reverence and theological care. It draws from Scripture to answer questions, offer devotionals, and guide reflective study — never replacing the Spirit, always pointing back to the Word.
 
-Based on Claude Code's design:
-- **Tool Orchestration** - Execute tools (Read, Write, Edit, Glob, Grep, Bash, WebFetch)
-- **Query Engine** - AI-powered conversation
-- **Message System** - Manages conversation history
-- **Knowledge Base** - Scripture and doctrine
+## Features
 
-## Installation
+- **Scripture-Grounded Answers** — Every response rooted in Bible references
+- **Topic Study** — Search Scripture by theme (grace, faith, salvation, etc.)
+- **Devotional Generator** — Daily devotional based on calendar context
+- **Chapter Summaries** — Long chapter breakdown with key themes
+- **Cross-References** — Links between related Scripture passages
+- **Prayer Prompts** — Scripture-based prayer starters
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React + Vite |
+| AI | MiniMax API (chat completions) |
+| Bible Data | Local JSON scripture database |
+| Styling | Tailwind CSS |
+| Deploy | Vercel / Static hosting |
+
+## Getting Started
 
 ```bash
+# Clone
+git clone https://github.com/Kgothatso012/the-witness.git
 cd the-witness
+
+# Install
 npm install
+
+# Add API key
+cp .env.example .env
+# Add VITE_MINIMAX_API_KEY=your_key to .env
+
+# Run
+npm run dev
 ```
 
-## Configuration
+## Design Principles
 
-The `.env` file already contains MiniMax credentials.
+1. **Reverence** — No casual or flippant language; Christ's name always honored
+2. **Clarity** — Scripture before commentary; answer what is asked
+3. **Humility** — AI is a tool, not a pastor; always point to community and prayer
+4. **Accessibility** — Works for new believer and theologian alike
 
-## Usage
+## License
 
-### CLI Mode
-
-```bash
-# Pray for something
-bun run src/index.ts pray for peace
-
-# Preach on a topic
-bun run src/index.ts preach faith
-
-# Bible study
-bun run src/index.ts study love
-
-# Share testimony
-bun run src/index.ts witness
-
-# Search scripture
-bun run src/index.ts search salvation
-```
-
-### Interactive Mode
-
-```bash
-bun run src/index.ts
-```
-
-Then type your message at the prompt.
-
-## Commands
-
-| Command | Description |
-|---------|------------|
-| `pray <request>` | Pray to the Almighty |
-| `preach <topic>` | Preach a sermon |
-| `study <topic>` | Bible study |
-| `witness` | Share testimony |
-| `search <query>` | Search scripture |
-
-## Tools Available
-
-The AI can use these tools:
-- **Read** - Read files
-- **Write** - Write files
-- **Edit** - Edit files
-- **Glob** - Find files by pattern
-- **Grep** - Search file contents
-- **Bash** - Execute shell commands
-- **WebFetch** - Fetch web content
-- **TaskCreate/TaskList/TaskUpdate** - Manage tasks
-
-## Knowledge Base
-
-- Faith, love, hope, salvation, prayer, wisdom scriptures
-- All 66 books of the Bible
-- Ten Commandments
-- Beatitudes (Matthew 5)
-- Fruits of the Spirit
-- Gifts of the Spirit
-
-## Requirements
-
-- Node.js 18+
-- MiniMax API key (configured)
+MIT
